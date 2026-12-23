@@ -1,14 +1,39 @@
 # Keepstill
 
-**Practise an MRI scan at home, and undo the moment you moved.**
+[![Checks](https://github.com/0xaje/Keepstill/actions/workflows/check.yml/badge.svg)](https://github.com/0xaje/Keepstill/actions/workflows/check.yml)
 
-Keepstill is a Windows desktop app. It rehearses an MRI scan with your normal webcam. Presage SmartSpectra reads
-your real head movement and your breathing, and that movement changes a SIMULATED practice picture line by line,
-the way movement blurs a real scan. When the picture is finished you can press **Undo this moment** on any movement
-and watch the same scan rebuild without it.
+**Practise an MRI scan at home, see what one movement does to the picture, then undo it.**
+
+An MRI scan asks you to lie still for a long time, and movement can blur the picture. Most people meet that for the
+first time inside the scanner. Keepstill lets an adult practise first, at a desk, with an ordinary webcam.
+
+Presage SmartSpectra reads your real head movement and breathing. That movement changes a SIMULATED practice picture
+line by line, the way movement affects a real scan. When the picture is finished, press **Undo this moment** on any
+movement and watch the same scan rebuild without it. Others can tell you that you moved. Keepstill shows you what the
+movement did.
+
+![The finished practice picture (SIMULATED demo)](docs/images/demo-result.png)
 
 > Keepstill is practice, not medical advice. It cannot tell whether an MRI is safe for you, and it does not predict
 > how your scan will go. For adults (18+) only. Your clinic's instructions always come first.
+
+## How it responds to human signals
+
+| Live signal from Presage SmartSpectra | What changes on screen |
+| --- | --- |
+| Face landmarks (478 points, about 30 a second), turned into head position and tilt | Each new picture line is built with your head where it really was. A shift or tilt blurs or doubles the lines drawn at that moment |
+| Chest breathing trace (about 30 samples a second) | In the body scan, chest movement during each "Now hold" builds the picture. A breath during a hold shows in it |
+| Camera quality codes (face not found, chest not visible, too much motion) | The scan pauses and says "I can't see you. The scan will wait." It never guesses |
+| Your movement over the whole scan | Results: a timeline of every moment, its size in plain words, **Undo this moment**, and Compare for two attempts |
+
+Video stays inside the Presage process on your computer and is never saved. The interface receives only head position
+numbers and the chest trace. Stop (button, Space or Esc) ends sound, scan and camera in under 100 ms (measured: 67 to
+92 ms).
+
+![Undo check, SIMULATED: top row with a movement, bottom row after Undo](docs/images/undo-check-seed-pod.png)
+
+*Engine check (SIMULATED movement): top row, the picture with a slip, a tilt, a twitch or breathing; bottom row, the
+same scan after Undo. What we measured with the live SDK is in [docs/EVIDENCE.md](docs/EVIDENCE.md).*
 
 ## What it does
 
@@ -23,19 +48,10 @@ and watch the same scan rebuild without it.
 - **Care:** safety words before the first scan, consent before the camera, sound preview, captions for every spoken
   word, larger text, extra time, keyboard and screen reader use, Delete everything.
 
-## Download for Windows (easiest)
+## Install and run (Windows)
 
-1. Download **Keepstill-win32-x64.zip** from the [Releases page](https://github.com/0xaje/Keepstill/releases).
-2. Unzip it anywhere and double-click **Keepstill.exe**. It is not signed, so Windows may say it is from an unknown
-   publisher: choose **More info**, then **Run anyway**.
-3. No camera or key? Choose **Try without a camera** for a SIMULATED demo.
-
-You need Windows 10 or 11 (x64). Live practice needs a webcam and your own Presage SmartSpectra API key
-([get one here](https://physiology.presagetech.com/auth/register)).
-
-## Build from source (Windows)
-
-You need [Node.js 24](https://nodejs.org/).
+You need Windows 10 or 11, [Node.js 24](https://nodejs.org/), a webcam, and your own Presage SmartSpectra API key
+([get one here](https://physiology.presagetech.com/auth/register)). The demo needs no camera and no key.
 
 ```powershell
 git clone https://github.com/0xaje/Keepstill.git
@@ -44,7 +60,8 @@ npm install
 npm run app
 ```
 
-`npm run app` builds Keepstill and opens it. `npm run package-win` makes the Windows download in `dist/`.
+`npm run app` builds Keepstill and opens it. (Optional: `npm run package-win` makes a Windows zip in `dist/` that runs
+without Node.js.)
 
 **Add your Presage key:** open **Settings**, copy your key, press **Save key from clipboard**. Keepstill reads it
 from the clipboard, saves it encrypted with Windows' own secure storage (only your Windows account can read it) and
@@ -52,6 +69,17 @@ clears the clipboard. The key is never shown on screen and never reaches the app
 instead put `SMARTSPECTRA_API_KEY=...` in a `.env` file in this folder; see `.env.example`. A saved key wins.)
 
 **Try it without a camera:** on the home screen choose **Try without a camera**.
+
+## Evidence
+
+We tested the SDK before building on it, and checked the app's numbers by hand. Short version (details in
+[docs/EVIDENCE.md](docs/EVIDENCE.md)):
+
+- Camera jitter of face points: 0.23 to 0.45 mm in three still runs, so small head movement is visible.
+- A yes-or-no breath-hold verdict was **not reliable** on our webcam, so Keepstill shows how much the chest moved instead.
+- Presage's talking signal marked talking during a silent run, so Keepstill does not show talking.
+- A hand check found 8 wrong numbers in an early live run; after the fix, all 44 checks on the next live run matched.
+- Keyboard only: 37 of 37 steps pass.
 
 ## Checks
 
@@ -93,6 +121,22 @@ $env:KEEPSTILL_SMOKE='keyboard'; npx electron .; Remove-Item Env:KEEPSTILL_SMOKE
 - Presage's talking signal marked talking while the person was silent, so Keepstill does not show talking.
 - Each person needs their own Presage key, and Presage credits are used while the camera reading runs.
 - Tested on one laptop webcam by one person so far. See [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## How it is built
+
+```mermaid
+flowchart LR
+  cam[Webcam] --> sdk["Sensing process<br/>Presage SmartSpectra SDK<br/>(Electron utility process)"]
+  sdk -- "head position, tilt,<br/>chest trace, quality" --> main[Main process]
+  key[(Windows secure storage<br/>Presage key)] --> main
+  main -- "numbers only, no video" --> ui["Interface (React)"]
+  ui --> worker["Picture worker<br/>line-by-line engine, Undo"]
+```
+
+- `src/core`: the picture engine, Undo, movement marking, breath-holds and wording. Pure TypeScript with no Electron,
+  React or Presage imports, covered by the unit tests.
+- `src/sensing`: the only code that talks to the SDK. It runs as its own process, so Stop can end it at once.
+- The key is read in the main process and passed only to the sensing process. The interface never sees it.
 
 ## Built with
 
