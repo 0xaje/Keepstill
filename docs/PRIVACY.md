@@ -12,6 +12,13 @@ Written from what the code does and what was measured. Re-check before release.
 - The interface never receives video or raw face points: the sensing process turns face points into head position
   and tilt, and only those numbers reach the interface.
 
+## What the SDK may send to Presage
+
+Presage's terms (section 31.1) say the SDK processes camera images and video on the device and does not send them to
+Presage. It may send **measurements** (the numbers it reads) and checks your key, so Presage can count usage. Keepstill
+does not use Presage's AI Insights and sends no prompt text. Presage's own privacy policy for the SDK:
+https://presagetech.com/legal/privacy-policy
+
 ## Network (measured 22 Dec 2026)
 
 `scripts/network-check.ps1` looked once a second for 7 minutes at every internet connection of Keepstill's
@@ -39,6 +46,6 @@ The key is removed separately, with **Remove saved key**.
 chest trace values, camera quality codes, head position numbers, talking flags, hold timing, results, stop reasons
 and error codes. Never video, face points, error message text or the key. `recordings/` is never committed.
 
-## Before public release
+## Terms
 
-Presage requires a privacy notice and your own user terms before public release. This file is the starting point.
+Keepstill's own user terms are in `docs/TERMS.md` (also `TERMS.txt` in the Windows download).

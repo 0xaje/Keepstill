@@ -16,7 +16,8 @@
     "engine-check": "node --import tsx stage1/render.ts",
     "build": "node scripts/build.mjs && vite build --logLevel warn",
     "app": "npm run build && electron .",
-    "replay-body": "node --experimental-transform-types --no-warnings scripts/replay-body.ts"
+    "replay-body": "node --experimental-transform-types --no-warnings scripts/replay-body.ts",
+    "package-win": "node scripts/package-win.mjs"
   },
   "dependencies": {
     "@smartspectra/node-sdk": "3.5.0",

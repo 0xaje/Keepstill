@@ -23,19 +23,28 @@ and watch the same scan rebuild without it.
 - **Care:** safety words before the first scan, consent before the camera, sound preview, captions for every spoken
   word, larger text, extra time, keyboard and screen reader use, Delete everything.
 
-## Install and run (Windows)
+## Download for Windows (easiest)
 
-You need Windows 10 or 11, a webcam, [Node.js 24](https://nodejs.org/) and a Presage SmartSpectra API key from your
-Presage developer account. The demo works without a key.
+1. Download **Keepstill-win32-x64.zip** from the [Releases page](https://github.com/0xaje/Keepstill/releases).
+2. Unzip it anywhere and double-click **Keepstill.exe**. It is not signed, so Windows may say it is from an unknown
+   publisher: choose **More info**, then **Run anyway**.
+3. No camera or key? Choose **Try without a camera** for a SIMULATED demo.
+
+You need Windows 10 or 11 (x64). Live practice needs a webcam and your own Presage SmartSpectra API key
+([get one here](https://physiology.presagetech.com/auth/register)).
+
+## Build from source (Windows)
+
+You need [Node.js 24](https://nodejs.org/).
 
 ```powershell
-git clone <this repository>
-cd keepstill
+git clone https://github.com/0xaje/Keepstill.git
+cd Keepstill
 npm install
 npm run app
 ```
 
-`npm run app` builds Keepstill and opens it.
+`npm run app` builds Keepstill and opens it. `npm run package-win` makes the Windows download in `dist/`.
 
 **Add your Presage key:** open **Settings**, copy your key, press **Save key from clipboard**. Keepstill reads it
 from the clipboard, saves it encrypted with Windows' own secure storage (only your Windows account can read it) and

@@ -2,6 +2,13 @@
 
 Newest last. Each entry: what, why, and who decided.
 
+### 23 Dec 2026: A Windows download, built without new tools
+Judges should not need Node.js. `scripts/package-win.mjs` copies the Electron runtime already installed, puts the built
+app and only the run-time packages beside it (Presage SDK for Windows, koffi trimmed to Windows x64, protobufjs), and
+zips it. No installer and no code signing: an unsigned zip avoids new downloads and costs. Presage's terms 29.1 allow
+distributing the SDK inside our app; terms 30(b) and 30(g) are met by `docs/PRIVACY.md` and the new `docs/TERMS.md`,
+which ship in the zip.
+
 ### 23 Dec 2026: Public repository, and what stays local (the user's decision)
 Code and the needed docs go to https://github.com/0xaje/Keepstill. The video plan, the draft post, screen recordings,
 session recordings, `.env` and generated images stay on this computer only. The video will be one live recording with the
