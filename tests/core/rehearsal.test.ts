@@ -179,6 +179,15 @@ describe('movedOften (spec section 17, movement that cannot be controlled)', () 
     expect(movedOften(ms, rec(45_000))).toBe(true);
     expect(movedOften(ms, rec(60_000))).toBe(false);
   });
+  it('head scans: tiny moments do not count towards the offer (live run 23 Dec)', () => {
+    const tiny = Array.from({ length: 8 }, (_, i) => ({ startLine: i * 30, endLine: i * 30, sizeMm: 0.9, tiltDeg: 0.6 }));
+    expect(movedOften(tiny, rec(45_000))).toBe(true);
+    expect(movedOften(tiny, rec(45_000), { headSizes: true })).toBe(false);
+    const clear = tiny.map((m) => ({ ...m, sizeMm: 2.2 }));
+    expect(movedOften(clear, rec(45_000), { headSizes: true })).toBe(true);
+    const tilts = tiny.map((m) => ({ ...m, tiltDeg: 1.2 }));
+    expect(movedOften(tilts, rec(45_000), { headSizes: true })).toBe(true);
+  });
   it('never blames', () => {
     expect(MOVED_OFTEN_WORDS).toMatch(/not your fault/);
     expect(MOVED_OFTEN_WORDS).not.toMatch(/should|failed|too much|bad/i);

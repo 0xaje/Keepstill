@@ -185,7 +185,8 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [table, setTable] = useState(false);
   const p = attempt.parts[part]!;
-  const most = useMemo(() => new Set(p.moments.length > 3 ? p.order.slice(0, 3) : []), [p]);
+  // The three biggest are marked when there are more than three; only the first says "most".
+  const most = useMemo(() => new Map((p.moments.length > 3 ? p.order.slice(0, 3) : []).map((m, rank) => [m, rank])), [p]);
 
   useEffect(() => { setUndone(new Set()); setShown(p.picture); }, [p]);
 
@@ -231,7 +232,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
                   {attempt.kind === 'body'
                     ? <><span aria-hidden="true" className="tri">∿</span> {bodyMomentWords(m.startLine, attempt.perHold, attempt.holdSeconds)}</>
                     : <><span aria-hidden="true" className="tri">▲</span> {movementWords(m)}{m.lasting ? ', and you stayed there' : ''}</>}
-                  {most.has(i) && <span className="most"> · changed the picture most</span>}
+                  {most.has(i) && <span className="most"> · {most.get(i) === 0 ? 'changed the picture most' : 'one of the bigger changes'}</span>}
                 </span>
                 <button type="button" onClick={() => void toggle(i)} disabled={busy}>
                   {undone.has(i) ? 'Put it back' : 'Undo this moment'}
@@ -246,7 +247,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
         {waiting && <p className="quiet"><span aria-hidden="true" className="hatch-key" /> {waiting} while the camera could not see you.</p>}
         {tooMuchWaiting(p.result) && <p className="quiet">There wasn't enough clear camera time to compare fairly.</p>}
         <p className="quiet small">Undo shows the same scan without that movement. It is true in this practice picture only.</p>
-        {attempt.parts.some((x) => movedOften(x.moments, x.result)) && (onSoundOff || onShorter) && (
+        {attempt.parts.some((x) => movedOften(x.moments, x.result, { headSizes: attempt.kind !== 'body' })) && (onSoundOff || onShorter) && (
           <div className="help gentle" role="note">
             <p>{MOVED_OFTEN_WORDS}</p>
             <div className="actions">

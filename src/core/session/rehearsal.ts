@@ -232,10 +232,22 @@ export function clockTime(seconds: number): string {
  * inside movements, or ten or more movements a minute. This only decides whether to offer sound off
  * and a shorter rehearsal. It is never shown as a judgement and never plays a warning tone.
  */
+/**
+ * Head scans only: a moment counts towards the offer when it is clearly visible, about 2 mm or a 1-degree tilt.
+ * A very still person whose limit is under 1 mm can collect many tiny moments; telling them movement is hard to
+ * control would be wrong (live run, 23 Dec: 8 moments, all about 1 mm or less).
+ */
+export const OFFER_MIN_MM = 2;
+export const OFFER_MIN_DEG = 1;
+
 export function movedOften(
-  moments: readonly Pick<MarkedMoment, 'startLine' | 'endLine'>[],
+  allMoments: readonly (Pick<MarkedMoment, 'startLine' | 'endLine'> & Partial<Pick<MarkedMoment, 'sizeMm' | 'tiltDeg'>>)[],
   record: Pick<PartRecord, 'poses' | 'scanningMs'>,
+  options: { headSizes?: boolean } = {},
 ): boolean {
+  const moments = options.headSizes
+    ? allMoments.filter((m) => (m.sizeMm ?? 0) >= OFFER_MIN_MM - 0.5 || (m.tiltDeg ?? 0) >= OFFER_MIN_DEG)
+    : allMoments;
   if (moments.length === 0 || record.poses.length === 0) return false;
   const lines = moments.reduce((n, m) => n + (m.endLine - m.startLine + 1), 0);
   const minutes = record.scanningMs / 60_000;

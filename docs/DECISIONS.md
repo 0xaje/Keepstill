@@ -2,6 +2,13 @@
 
 Newest last. Each entry: what, why, and who decided.
 
+### 23 Dec 2026: The movement offer ignores tiny moments; only the biggest says "most"
+Live run 23 Dec: a very still scan (limit 0.80 mm) had 8 moments, all about 1 mm or less, which crossed "10 a minute"
+and showed "Some movement is hard to control". That is the wrong message for a still person. Head scans now count only
+moments shown as about 2 mm or more, or a tilt of 1 degree or more. Re-checked on the 4 saved scans of that session:
+the offer no longer appears on any of them. Also, of the three biggest moments only the first says "changed the
+picture most"; the next two say "one of the bigger changes" (three said "most" before, next to a sentence naming one).
+
 ### 23 Dec 2026: A Windows download, built without new tools
 Judges should not need Node.js. `scripts/package-win.mjs` copies the Electron runtime already installed, puts the built
 app and only the run-time packages beside it (Presage SDK for Windows, koffi trimmed to Windows x64, protobufjs), and
