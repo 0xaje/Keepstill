@@ -76,7 +76,7 @@ async function startSensing(): Promise<void> {
     if (e.k === 'ready') child.postMessage({ k: 'start' });
     if (e.k === 'running') sendState({ state: 'running' });
     // Numbers only: chest values, head pose (derived; raw face points never leave sensing), talking, quality.
-    if (record && (e.k === 'chest' || e.k === 'quality' || e.k === 'pose' || e.k === 'talking' || e.k === 'talking_available')) recordLine(e);
+    if (record && (e.k === 'chest' || e.k === 'quality' || e.k === 'pose' || e.k === 'frozen' || e.k === 'talking' || e.k === 'talking_available')) recordLine(e);
     // Error code only: the SDK's message text is never saved.
     if (record && e.k === 'error') recordLine({ k: 'error', code: e.code, retryable: e.retryable });
     win?.webContents.send('ks:event', e);

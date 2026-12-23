@@ -13,6 +13,7 @@ says SIMULATED. Full notes: [PROGRESS.md](PROGRESS.md). Decisions that followed:
 | Can it see the belly? | ABDOMEN_BREATHING was requested and **never sent** | Not used |
 | Is the talking signal trustworthy? | **No**: it marked talking through most of a silent run, in unbroken runs up to 8 s | Talking is not shown |
 | What happens when the chest leaves the view? | Face points stop too (0 frames in 13.8 s) | Head scans also frame the chest; the scan waits instead of guessing |
+| What if the person walks away? | Presage kept sending face points for 35 s with a "fine" camera code, but **exactly the same position every frame** (1,040 frames). A real still face never repeated for more than 5 frames | 15 identical frames in a row (half a second) count as "not seen": the scan waits |
 | How fast does the SDK stop? | Its own stop took 584 to 710 ms | Stop ends the sensing process itself: **67, 83 and 92 ms** (rule: under 100 ms) |
 
 ## The numbers on screen were checked by hand

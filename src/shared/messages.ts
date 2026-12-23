@@ -12,6 +12,8 @@ export type SensingEvent =
   | { k: 'ready'; sdkVersion: string; cameras: number }
   | { k: 'running' }
   | { k: 'pose'; t: number; rx: number; dxMm: number; dyMm: number; tiltDeg: number; inMm: boolean }
+  /** Presage started or stopped repeating the same face points (the face is not really seen while true). */
+  | { k: 'frozen'; rx: number; frozen: boolean }
   /** Head reference being gathered (the person should stay still for a second). */
   | { k: 'referencing'; rx: number }
   | { k: 'chest'; t: number; rx: number; v: number; stable: boolean }

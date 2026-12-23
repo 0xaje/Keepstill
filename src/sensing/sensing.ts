@@ -6,6 +6,7 @@
 
 import type { SensingCommand, SensingEvent } from '../shared/messages.ts';
 import { LivePose } from '../core/movement/live.ts';
+import { FrozenDetector } from '../core/movement/frozen.ts';
 import type { Point } from '../core/movement/pose.ts';
 
 // Loaded the CommonJS way, because the SDK is CommonJS and this file is bundled to CommonJS.
@@ -44,6 +45,10 @@ const makeSdk = (withTalking: boolean) => new SmartSpectraSDK({
 });
 
 const pose = new LivePose();
+// Presage can keep repeating the last face points after the face has gone, with a "fine" camera code.
+// Repeated points are not sent as poses, so the scan waits exactly as it does when the face is lost.
+const frozen = new FrozenDetector();
+let wasFrozen = false;
 const last = { lm: 0, chest: 0, rate: 0, talk: 0 };
 let wasReady = false;
 
@@ -59,7 +64,9 @@ const onMetrics = (buf: Uint8Array): void => {
     const out = pose.push({ t, points, reset: !!l.reset });
     if (out) {
       wasReady = true;
-      send({ k: 'pose', t, rx, dxMm: out.dxMm, dyMm: out.dyMm, tiltDeg: out.tiltDeg, inMm: out.inMm });
+      const isFrozen = frozen.push(out);
+      if (isFrozen !== wasFrozen) { wasFrozen = isFrozen; send({ k: 'frozen', rx, frozen: isFrozen }); }
+      if (!isFrozen) send({ k: 'pose', t, rx, dxMm: out.dxMm, dyMm: out.dyMm, tiltDeg: out.tiltDeg, inMm: out.inMm });
     } else if (!pose.ready) {
       if (wasReady) wasReady = false;
       send({ k: 'referencing', rx });
@@ -111,7 +118,7 @@ function startSdk(): void {
 
 port.on('message', ({ data }) => {
   const cmd = data as SensingCommand;
-  if (cmd.k === 'rebase') pose.rebase();
+  if (cmd.k === 'rebase') { pose.rebase(); frozen.reset(); }
   if (cmd.k === 'start') {
     try {
       startSdk();

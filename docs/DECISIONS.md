@@ -2,6 +2,15 @@
 
 Newest last. Each entry: what, why, and who decided.
 
+### 23 Dec 2026: Repeated face points count as "not seen"
+Live test 23 Dec: the person stood up and left during a body scan. Presage went on sending face points 30 times a second
+for 35 s, with camera code 0 ("fine"), but the head position was exactly the same in every frame (1,040 frames). The
+app took that as a face, said "Seeing you again" after a 2 s blip and carried on with breath commands with nobody there.
+A real face never repeats: across 10,402 frames of a still person today, the longest exact repeat was 5 frames.
+The sensing process now holds back poses once the same position repeats for 15 frames (about half a second), so head
+and body scans wait exactly as when the face is lost. Replayed on every saved run: it fires only in today's away
+period (from 0.4 s after the repeat began) and in one earlier run with a long repeat; never on a person at the camera.
+
 ### 23 Dec 2026: The movement offer ignores tiny moments; only the biggest says "most"
 Live run 23 Dec: a very still scan (limit 0.80 mm) had 8 moments, all about 1 mm or less, which crossed "10 a minute"
 and showed "Some movement is hard to control". That is the wrong message for a still person. Head scans now count only
