@@ -1,0 +1,44 @@
+# Keepstill privacy notes
+
+Written from what the code does and what was measured. Re-check before release.
+
+## What happens to the camera
+
+- Presage SmartSpectra (Node SDK 3.5.0) runs in a separate process on your computer and reads the camera there.
+- Keepstill asks Presage only for face landmarks, the chest breathing trace and talking (talking is not shown).
+  It requests no heart metrics.
+- Video is never saved, by Keepstill or by Presage's optional features (telemetry is turned off with
+  `enableTelemetry: false`).
+- The interface never receives video or raw face points: the sensing process turns face points into head position
+  and tilt, and only those numbers reach the interface.
+
+## Network (measured 22 Dec 2026)
+
+`scripts/network-check.ps1` looked once a second for 7 minutes at every internet connection of Keepstill's
+processes during a real head scan. Seen: **one address, 15.197.69.23, port 443 (encrypted)**, for 28 seconds. Its
+reverse name is an Amazon AWS Global Accelerator host. It is almost certainly Presage checking the key and counting
+usage, but that is **not proven**: it does not match the addresses of the Presage host names found inside the SDK.
+Nothing else was contacted.
+
+## What is kept on this computer
+
+| Data | Kept? |
+| --- | --- |
+| Video, face points, chest trace | Never |
+| Movement per picture line | Only in memory, until the results close |
+| Finished practice pictures | Only if "Keep my pictures" is on (off by default) |
+| Settings (larger text, extra time, sound, voice) | Yes, until reset or Delete everything |
+| Presage key | Encrypted with Windows secure storage (Electron safeStorage), until removed in Settings |
+
+**Delete everything** (Settings, or the results screen) removes kept pictures and settings after one confirmation.
+The key is removed separately, with **Remove saved key**.
+
+## The test switch
+
+`KEEPSTILL_RECORD=1` (only via `scripts/record-body.ps1`) saves numbers for hand checks into `recordings/`:
+chest trace values, camera quality codes, head position numbers, talking flags, hold timing, results, stop reasons
+and error codes. Never video, face points, error message text or the key. `recordings/` is never committed.
+
+## Before public release
+
+Presage requires a privacy notice and your own user terms before public release. This file is the starting point.

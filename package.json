@@ -1,0 +1,40 @@
+{
+  "name": "keepstill",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keepstill: practise an MRI scan at home with live Presage SmartSpectra signals.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
+    "probe": "node --env-file-if-exists=.env --import tsx stage0/probe.ts",
+    "analyse": "node --import tsx stage0/analyse.ts",
+    "engine-check": "node --import tsx stage1/render.ts",
+    "build": "node scripts/build.mjs && vite build --logLevel warn",
+    "app": "npm run build && electron .",
+    "replay-body": "node --experimental-transform-types --no-warnings scripts/replay-body.ts"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0",
+    "fft.js": "4.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "main": "out/main/main.cjs"
+}

@@ -1,0 +1,20 @@
+node_modules/
+# Stage 0 recordings hold face points and breathing traces of a real person. Never commit them.
+recordings/
+*.jsonl
+# Never commit keys.
+.env
+.env.*
+!.env.example
+# Never commit video.
+*.mp4
+*.webm
+*.mov
+*.avi
+*.wav
+
+# Generated check images (SIMULATED).
+out/
+
+# Screen recordings kept for the demo video. Local only.
+video-clips/
