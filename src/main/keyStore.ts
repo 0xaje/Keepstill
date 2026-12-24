@@ -59,7 +59,6 @@ export async function keyStatus(): Promise<KeyStatus> {
   return { source, unreadable, canSave: await safeStorage.isAsyncEncryptionAvailable() };
 }
 
-
 /** Reads the key from the clipboard, saves it encrypted and clears the clipboard. */
 export async function saveKeyFromClipboard(): Promise<KeySaveResult> {
   if (!(await safeStorage.isAsyncEncryptionAvailable())) return { ok: false, problem: 'no_secure_storage' };

@@ -1,0 +1,31 @@
+/* Results */
+.results .frame.large { width: min(560px, 64vh); }
+.frame.small { width: min(400px, 40vw); }
+.frame .picture.fade { position: absolute; inset: 0; transition: opacity 0.5s ease; }
+.frame .picture.fade:first-child { position: relative; }
+.parts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.chip { min-height: 40px; padding: 4px 14px; border-radius: 20px; }
+.chip[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+.explore { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; max-width: 1200px; align-items: start; }
+.explore-picture { position: sticky; top: 24px; }
+.moments { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+.moments li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a231d; }
+.moments li.undone .what { text-decoration: line-through; color: var(--quiet); }
+.when { font-family: "Source Code Pro", Consolas, monospace; color: var(--quiet); }
+.tri { color: var(--move); }
+.most { color: var(--amber); }
+.timeline { position: relative; height: 48px; margin: 8px 0 24px; }
+.timeline .track { position: absolute; left: 0; right: 0; top: 18px; height: 4px; background: #3a322b; border-radius: 2px; }
+.timeline .mark { position: absolute; top: 4px; transform: translateX(-50%); color: var(--move); font-size: 18px; }
+.timeline .mark.off { color: var(--quiet); opacity: 0.5; }
+.timeline .wait {
+  position: absolute; top: 12px; width: 14px; height: 16px; transform: translateX(-50%);
+  background: repeating-linear-gradient(45deg, var(--quiet) 0 2px, transparent 2px 5px);
+}
+.timeline .t0, .timeline .t1 { position: absolute; top: 28px; font-size: 13px; color: var(--quiet); font-family: Consolas, monospace; }
+.timeline .t0 { left: 0; } .timeline .t1 { right: 0; }
+.hatch-key { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; background: repeating-linear-gradient(45deg, var(--quiet) 0 2px, transparent 2px 5px); }
+.compare { display: flex; gap: 32px; flex-wrap: wrap; }
+.compare figure { margin: 0; }
+.compare figcaption { margin: 12px 0 0; max-width: 400px; }
+.confirm { margin-top: 16px; display: grid; gap: 8px; border-left: 3px solid var(--move); padding-left: 12px; }

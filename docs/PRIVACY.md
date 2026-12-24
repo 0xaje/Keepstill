@@ -5,12 +5,12 @@ Written from what the code does and what was measured. Re-check before release.
 ## What happens to the camera
 
 - Presage SmartSpectra (Node SDK 3.5.0) runs in a separate process on your computer and reads the camera there.
-- Keepstill asks Presage only for face landmarks, the chest breathing trace and talking (talking is not shown).
+- Keepstill asks Presage for face landmarks, chest motion, breathing rate and, when available, talking flags.
   It requests no heart metrics.
 - Video is never saved, by Keepstill or by Presage's optional features (telemetry is turned off with
   `enableTelemetry: false`).
 - The interface never receives video or raw face points: the sensing process turns face points into head position
-  and tilt, and only those numbers reach the interface.
+  and tilt. The interface also receives breathing measurements, quality codes and signal flags.
 
 ## What the SDK may send to Presage
 
@@ -31,7 +31,7 @@ Nothing else was contacted.
 
 | Data | Kept? |
 | --- | --- |
-| Video, face points, chest trace | Never |
+| Video, face points, chest trace | Memory only during normal use. See the developer test switch below. |
 | Movement per picture line | Only in memory, until the results close |
 | Finished practice pictures | Only if "Keep my pictures" is on (off by default) |
 | Settings (larger text, extra time, sound, voice) | Yes, until reset or Delete everything |

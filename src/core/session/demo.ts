@@ -24,4 +24,3 @@ export function demoPoses(): Pose[] {
     return p;
   });
 }
-

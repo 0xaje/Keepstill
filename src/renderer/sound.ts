@@ -1,93 +1,10 @@
-// Scanner sounds, all generated here with Web Audio (spec section 12). No recordings are used,
-// and the noise is not claimed to match any particular scanner.
-
-import type { PartSound } from '../core/session/rehearsal.ts';
+import { MODE_GAIN, PART_GAIN, RISE_S, audioOutput } from './soundLevels.ts';
+import { type PartSound } from '../core/session/rehearsal.ts';
+import { makeLoop } from './soundLoop.ts';
 
 export type SoundMode = 'full' | 'soft' | 'silent';
-type Loop = 'room' | 'tapping' | PartSound;
 
-const MODE_GAIN: Record<SoundMode, number> = { full: 1, soft: 0.35, silent: 0 };
-/**
- * Evens out the part sounds. The user's recording on 22 Dec measured knock -40, buzz -48 and
- * rattle -52 dB, so buzz is raised about 6 dB and rattle about 10 dB. The limiter still caps peaks.
- */
-const PART_GAIN: Record<PartSound | 'tapping', number> = { knock: 1, buzz: 2, rattle: 3, tapping: 1 };
-/** Every sound starts low and rises over three seconds (spec section 12). */
-const RISE_S = 3;
-
-/** Small seeded random numbers, so every sound is the same each time. */
-function random(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
-
-function makeLoop(ctx: BaseAudioContext, kind: Loop): AudioBuffer {
-  const sr = ctx.sampleRate;
-  const seconds = 1;
-  const buf = ctx.createBuffer(1, Math.round(sr * seconds), sr);
-  const d = buf.getChannelData(0);
-  const rnd = random(kind.length * 7919);
-  const add = (start: number, len: number, f: (t: number, i: number) => number) => {
-    const s0 = Math.round(start * sr);
-    const n = Math.round(len * sr);
-    for (let i = 0; i < n && s0 + i < d.length; i++) d[s0 + i]! += f(i / sr, i);
-  };
-  switch (kind) {
-    case 'room': {
-      // Soft, low chirp about once a second.
-      add(0, 0.35, (t) => 0.25 * Math.sin(2 * Math.PI * (70 * t - 30 * t * t)) * Math.sin(Math.PI * (t / 0.35)));
-      break;
-    }
-    case 'tapping': {
-      // Short filtered clicks, four a second.
-      for (let k = 0; k < 4; k++) {
-        let lp = 0;
-        add(k * 0.25, 0.012, (t) => {
-          lp += 0.35 * (rnd() * 2 - 1 - lp);
-          return 0.6 * lp * Math.exp(-t / 0.003);
-        });
-      }
-      break;
-    }
-    case 'knock': {
-      // 90-140 Hz pulses with a sharp start, four a second.
-      const freqs = [90, 120, 105, 140];
-      for (let k = 0; k < 4; k++) {
-        const f = freqs[k]!;
-        add(k * 0.25, 0.18, (t) => 0.8 * Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.045));
-      }
-      break;
-    }
-    case 'buzz': {
-      // A 400-900 Hz pulse train, in bursts.
-      for (let k = 0; k < 4; k++) {
-        const f0 = 400 + 125 * k;
-        let phase = 0;
-        add(k * 0.25, 0.16, (t) => {
-          phase += (f0 + 400 * (t / 0.16)) / sr;
-          const pulse = (phase % 1) < 0.18 ? 1 : -0.22;
-          const env = Math.min(1, t / 0.004) * Math.min(1, (0.16 - t) / 0.01);
-          return 0.35 * pulse * env;
-        });
-      }
-      break;
-    }
-    case 'rattle': {
-      // Fast rattle: 14 clicks a second.
-      for (let k = 0; k < 14; k++) {
-        add(k / 14, 0.02, (t) => 0.7 * Math.sin(2 * Math.PI * 1800 * t) * Math.exp(-t / 0.004) + 0.2 * (rnd() * 2 - 1) * Math.exp(-t / 0.002));
-      }
-      break;
-    }
-  }
-  // Soften the loop seam.
-  const edge = Math.round(0.002 * sr);
-  for (let i = 0; i < edge; i++) { d[i]! *= i / edge; d[d.length - 1 - i]! *= i / edge; }
-  return buf;
-}
+export type Loop = 'room' | 'tapping' | PartSound;
 
 export class ScannerSound {
   private ctx: AudioContext | null = null;
@@ -113,17 +30,7 @@ export class ScannerSound {
       if (this.ctx.state === 'suspended') void this.ctx.resume();
       return this.ctx;
     }
-    const ctx = new AudioContext();
-    // A limiter, so no sound jumps in loudness.
-    const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -12;
-    limiter.knee.value = 0;
-    limiter.ratio.value = 20;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.1;
-    const master = ctx.createGain();
-    master.gain.value = this.level();
-    master.connect(limiter).connect(ctx.destination);
+    const { ctx, master } = audioOutput(this.level());
     this.ctx = ctx;
     this.master = master;
     return ctx;
@@ -174,10 +81,7 @@ export class ScannerSound {
   /** Quiet the part sound, for example while the scan is waiting. */
   quietPart(): void { this.end('part', 0.2); }
 
-  /** Sound preview: play one part sound for a few seconds. */
-  sample(kind: PartSound): void {
-    this.part(kind);
-  }
+  sample(kind: PartSound): void { this.part(kind); }
 
   /** Stop at once: every sound to silence now (spec: Stop ends sound within 100 ms). */
   stopAll(): void {

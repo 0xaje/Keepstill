@@ -27,8 +27,7 @@ movement did.
 | Your movement over the whole scan | Results: a timeline of every moment, its size in plain words, **Undo this moment**, and Compare for two attempts |
 
 Video stays inside the Presage process on your computer and is never saved. The interface receives only head position
-numbers and the chest trace. Stop (button, Space or Esc) ends sound, scan and camera in under 100 ms (measured: 67 to
-92 ms).
+numbers and the chest trace. In three earlier runs the sensing process exited 67, 83 and 92 ms after Stop reached the main process. Timing varies by system.
 
 ![Undo check, SIMULATED: top row with a movement, bottom row after Undo](docs/images/undo-check-seed-pod.png)
 
@@ -43,7 +42,7 @@ same scan after Undo. What we measured with the live SDK is in [docs/EVIDENCE.md
   Camera quality codes pause the scan ("I can't see you. The scan will wait.") instead of guessing.
 - **Results:** the finished picture, a timeline of what happened, a table view, **Undo this moment**, and Compare
   for two attempts.
-- **Stop** (button, Space or Esc) ends sound, scan and camera at once (camera process ended in 67 to 92 ms, measured).
+- **Stop** silences the guide, cancels pending camera starts and asks the system to end sensing.
 - **No-camera demo:** a labelled SIMULATED session that needs no camera, no key and no credits.
 - **Care:** safety words before the first scan, consent before the camera, sound preview, captions for every spoken
   word, larger text, extra time, keyboard and screen reader use, Delete everything.
@@ -79,69 +78,17 @@ We tested the SDK before building on it, and checked the app's numbers by hand. 
 - A yes-or-no breath-hold verdict was **not reliable** on our webcam, so Keepstill shows how much the chest moved instead.
 - Presage's talking signal marked talking during a silent run, so Keepstill does not show talking.
 - A hand check found 8 wrong numbers in an early live run; after the fix, all 44 checks on the next live run matched.
-- Keyboard only: 37 of 37 steps pass.
+- [Development checks and architecture](docs/DEVELOPMENT.md)
 
-## Checks
-
-```powershell
-npm run check
-```
-
-Type check and all unit tests (the picture engine, undo, movement marking, breath-holds, waiting, wording, demo).
-Full keyboard-only run (real key presses, no mouse, uses the demo so no camera is needed):
-
-```powershell
-npm run build
-$env:KEEPSTILL_SMOKE='keyboard'; npx electron .; Remove-Item Env:KEEPSTILL_SMOKE
-```
-
-`scripts/hand_check.py` re-checks a live run's results by hand, from numbers saved with the test switch
-(`scripts/record-body.ps1`, numbers only, never video).
-
-## Privacy
-
-| Data | Where it is | How long |
-| --- | --- | --- |
-| Video | Memory only | Moments. Never saved |
-| Face points and chest trace | Memory only | Until the results close |
-| Movement for each picture line | Memory only | Until the results close |
-| Saved pictures | This computer | Only if you turn on "Keep my pictures"; until deleted |
-| Settings | This computer | Until reset or Delete everything |
-| Presage key | Windows secure storage | Until you remove it in Settings |
+## Privacy and limitations
 
 - Presage software does the sensing on your computer. It contacts Presage to check your key and count usage.
   Optional SDK telemetry is turned off. In a measured 7-minute session the app connected to one internet address
   only (port 443, encrypted). See [docs/PRIVACY.md](docs/PRIVACY.md).
 - No accounts, analytics, advertising or AI service. Keepstill requests no heart metrics.
 
-## Limits (measured, honest)
-
-- A yes-or-no "you held your breath" verdict from the chest trace was **not reliable** on our webcam, so body scans
-  show how much the chest moved during each hold instead of a pass or fail.
-- Presage's talking signal marked talking while the person was silent, so Keepstill does not show talking.
 - Each person needs their own Presage key, and Presage credits are used while the camera reading runs.
 - Tested on one laptop webcam by one person so far. See [docs/PROGRESS.md](docs/PROGRESS.md).
 
-## How it is built
 
-```mermaid
-flowchart LR
-  cam[Webcam] --> sdk["Sensing process<br/>Presage SmartSpectra SDK<br/>(Electron utility process)"]
-  sdk -- "head position, tilt,<br/>chest trace, quality" --> main[Main process]
-  key[(Windows secure storage<br/>Presage key)] --> main
-  main -- "numbers only, no video" --> ui["Interface (React)"]
-  ui --> worker["Picture worker<br/>line-by-line engine, Undo"]
-```
-
-- `src/core`: the picture engine, Undo, movement marking, breath-holds and wording. Pure TypeScript with no Electron,
-  React or Presage imports, covered by the unit tests.
-- `src/sensing`: the only code that talks to the SDK. It runs as its own process, so Stop can end it at once.
-- The key is read in the main process and passed only to the sensing process. The interface never sees it.
-
-## Built with
-
-- [Presage SmartSpectra](https://github.com/Presage-Security/SmartSpectra) Node SDK 3.5.0: face landmarks, chest
-  breathing trace, camera quality codes.
-- [Electron](https://www.electronjs.org/), [React](https://react.dev/), [Vite](https://vite.dev/),
-  [fft.js](https://github.com/indutny/fft.js) (MIT) for the picture engine's Fourier transforms, TypeScript, Vitest.
-- Built with help from Claude Code (AI), disclosed in the post.
+See [data handling](docs/PRIVACY.md) and [architecture and credits](docs/DEVELOPMENT.md).
