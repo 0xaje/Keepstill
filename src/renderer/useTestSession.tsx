@@ -43,7 +43,7 @@ export function useTestSession() {
       setSensing(s);
       if (s.state === 'stopped') {
         session.stop();
-        if (s.reason === 'no_key') setError('No Presage key found. Add it to the .env file, then try again.');
+        if (s.reason === 'no_key') setError('No Presage key found. Go back, open Settings to add one, then try again.');
         if (s.reason === 'crash') setError('The camera reading stopped unexpectedly. The picture so far is kept. Start again when ready.');
         if (s.reason === 'stop' && stopClickedAt.current !== null) {
           const total = performance.now() - stopClickedAt.current;

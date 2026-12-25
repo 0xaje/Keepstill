@@ -87,5 +87,7 @@ writeFileSync(join(outDir, 'README.txt'), [
 ].join('\r\n'));
 
 console.log('5/5 Making the zip');
-execSync(`tar.exe -a -c -f "${zip}" -C "${dist}" "${name}"`, { stdio: 'inherit' });
+// Windows' own tar: another tar on the PATH (Git's, for example) cannot read C:\ paths or write a zip.
+const tar = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
+execSync(`"${tar}" -a -c -f "${zip}" -C "${dist}" "${name}"`, { stdio: 'inherit' });
 console.log(`Done: ${zip}`);

@@ -13,6 +13,12 @@ measurements cover process exit after Stop reached main on one machine. They do 
 Before publishing, check the packaged app on another machine and record the approved live demo.
 Keep the early-breath example out of the video unless verified.
 
+Checked 25 Dec, no camera used: type check and 162 of 162 tests pass. The movement list on the results screen no longer
+squeezes its words (looked at from 720 to 1900 pixels wide, and with larger text). The test page now points to Settings when
+no key is saved. Windows download rebuilt (`dist/Keepstill-win32-x64.zip`, 208 MB): the unzipped copy passes the keyboard run,
+**42 of 42 steps, no interface errors** (this replaces the 37 of 37 in the dated rows). Packaging now uses Windows' own
+tar, because it failed when Git's tar was found first. Not proven yet: any live camera run on this build.
+
 ## Status by stage (SPEC section 24)
 
 | Stage | State | Evidence |

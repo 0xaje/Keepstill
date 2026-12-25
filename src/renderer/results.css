@@ -1,15 +1,20 @@
 /* Results */
-.results .frame.large { width: min(560px, 64vh); }
+.results .frame.large { width: min(560px, 64vh, 100%); }
 .frame.small { width: min(400px, 40vw); }
 .frame .picture.fade { position: absolute; inset: 0; transition: opacity 0.5s ease; }
 .frame .picture.fade:first-child { position: relative; }
 .parts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
 .chip { min-height: 40px; padding: 4px 14px; border-radius: 20px; }
 .chip[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
-.explore { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 48px; max-width: 1200px; align-items: start; }
+.explore { display: grid; grid-template-columns: minmax(0, 560px) minmax(420px, 1fr); gap: 48px; max-width: 1200px; align-items: start; }
 .explore-picture { position: sticky; top: 24px; }
-.moments { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+.moments { container-type: inline-size; list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
 .moments li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a231d; }
+/* Little room (narrow window or larger text): the button goes under the words, so they are never squeezed. */
+@container (max-width: 26em) {
+  .moments li { grid-template-columns: 56px 1fr; }
+  .moments li button { grid-column: 2; justify-self: start; }
+}
 .moments li.undone .what { text-decoration: line-through; color: var(--quiet); }
 .when { font-family: "Source Code Pro", Consolas, monospace; color: var(--quiet); }
 .tri { color: var(--move); }
