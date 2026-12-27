@@ -24,7 +24,7 @@ const scrub = (s: string): string => (apiKey ? s.split(apiKey).join('[key hidden
 export const send = (e: SensingEvent): void => port.postMessage(e);
 
 // Breathing rate is a live signal the challenge names; chest breathing moves the body picture.
-// TALKING marks speech on the timeline (spec section 10); it never changes the picture.
+// TALKING is available for developer checks only. It is hidden in results and never changes the picture.
 // No heart signals are requested (spec section 16).
 const BASE_METRICS = [MetricType.FACE_LANDMARKS, MetricType.CHEST_BREATHING, MetricType.BREATHING_RATE];
 const makeSdk = (withTalking: boolean) => new SmartSpectraSDK({

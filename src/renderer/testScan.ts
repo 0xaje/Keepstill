@@ -1,3 +1,4 @@
+import { ChestMotion } from '../core/breathing/motion.ts';
 import { lineSeconds } from '../core/picture/engine.ts';
 import { type ObjectName } from '../core/picture/objects.ts';
 import { ScanTimer } from '../core/session/scan.ts';
@@ -31,6 +32,8 @@ export function stop(state: LiveState): void {
   state.head = null;
   state.rate = null;
   state.chest.length = 0;
+  state.chestMotion = new ChestMotion();
+  state.status.reset();
 }
 
 function end(state: LiveState): void {

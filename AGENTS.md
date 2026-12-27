@@ -1,6 +1,7 @@
 # AGENTS.md: permanent instructions for Keepstill
 
-Read this file, then `docs/SPEC.md` (the source of truth), then `docs/PROGRESS.md` before doing anything.
+Read this file and docs/PROGRESS.md first. The private SPEC is excluded from the public checkout.
+Use docs/DEVELOPMENT.md, docs/DECISIONS.md and docs/COMPLIANCE.md for the public implementation and rules.
 
 ## Product objective
 
@@ -41,7 +42,7 @@ pages before publishing.
 
 - `@smartspectra/node-sdk` **3.5.0**, pinned. Telemetry off (`enableTelemetry: false`). No heart metrics requested.
 - Metrics: `FACE_LANDMARKS` (head position), `CHEST_BREATHING` (breath-holds), `BREATHING_RATE` (shown live as a
-  named challenge signal, never interpreted or judged), later `TALKING` (hint only).
+  named challenge signal, never interpreted or judged), optional talking flags (developer checks only).
 - The SDK runs in its own process, never in the interface process (the SDK's stock Electron recipe passes the key to the renderer, which our rules forbid).
 - Check SDK behaviour against the installed package (`node_modules/@smartspectra/node-sdk/js/*.d.ts`) and official docs. If the spec and SDK disagree, tell the user before continuing.
 - Credit Presage clearly in the app, README and post.
@@ -56,7 +57,7 @@ pages before publishing.
 ## Security and privacy
 
 - Context isolation, sandboxing and a small typed bridge. The interface never receives the API key or raw face points.
-- Video stays in memory. Face points and traces are cleared when results close; nothing leaves the computer except the SDK's own key check and usage counting.
+- Video stays in memory. Face points and traces are cleared when results close; the SDK checks keys, counts usage and may send measurements under its terms. See docs/PRIVACY.md.
 - No accounts, analytics, advertising or AI services.
 - Measure and publish real network traffic.
 

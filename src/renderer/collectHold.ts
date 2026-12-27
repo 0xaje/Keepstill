@@ -8,7 +8,6 @@ import { BodyState } from './BodyState.ts';
 /** Turn the finished hold's chest movement into its lines. */
 export function collectHold(state: BodyState): void {
   const rec = state.current!;
-  state.holdsUsed++;
   const { fromT, toT } = holdWindow(state.holdStartWall, state.holdEndWall);
   const normal = state.motion.normalHeight!;
   const read = holdMovement(state.buffer, fromT, toT, state.perHold, normal);
@@ -19,13 +18,17 @@ export function collectHold(state: BodyState): void {
     fromT, toT, seen: m.seen, samples: state.buffer.filter((x) => x.t >= fromT && x.t <= toT).length,
     maxDyMm: Math.max(0, ...m.poses.map((p) => Math.abs(p.dyMm))), normalHeight: normal,
   });
-  if (!m.seen && !lastChance) {
+  if (!m.seen && lastChance) {
+    // Never substitute an unseen hold with an artificial row of still poses.
+    finish(state);
+    return;
+  }
+  if (!m.seen) {
     // Not seen is never treated as still. Do that hold again after the rest.
     state.io.voice.say("I couldn't follow your chest during that hold. We'll do it again after a rest.");
     restOrFinish(state);
     return;
   }
-  if (!m.seen) rec.notSeenHolds = (rec.notSeenHolds ?? 0) + 1;
   rec.scanningMs += collectSeconds(state.holdSeconds) * 1000;
   for (const p of m.poses) {
     rec.poses.push(p);
@@ -35,7 +38,7 @@ export function collectHold(state: BodyState): void {
   if (rec.poses.length >= GRID) {
     state.results.push(rec);
     state.current = null;
-    if (state.results.length >= state.plan.parts) { finish(state); return; }
+    if (lastChance || state.results.length >= state.plan.parts) { finish(state); return; }
     state.stage = 'between';
     state.betweenLeftMs = BETWEEN_MS * pauseScale();
     state.io.voice.say('That part is finished. Move if you need to.');

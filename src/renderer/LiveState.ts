@@ -6,7 +6,7 @@ import { type ScanKind, type Phase, type LiveView } from './liveSession.ts';
 
 export class LiveState {
   readonly status = new StatusTracker();
-  readonly chestMotion = new ChestMotion();
+  chestMotion = new ChestMotion();
   timer: ScanTimer | null = null;
   readonly pictures = new Pictures();
   phase: Phase = 'idle';

@@ -85,7 +85,7 @@ export function bodySentence(momentStartLines: readonly number[], perHold: numbe
   if (notSeenHolds > 0) {
     return `I couldn't follow your chest for ${notSeenHolds === 1 ? 'one hold' : `${numberWord(notSeenHolds)} holds`}, so this picture can't be compared fairly.`;
   }
-  if (momentStartLines.length === 0) return 'Your chest stayed still during every hold in this picture.';
+  if (momentStartLines.length === 0) return 'No chest movement reached the marking threshold during these holds.';
   const holds = new Set(momentStartLines.map((l) => holdOfLine(l, perHold, holdSeconds).hold));
   const which = [...holds].sort((a, b) => a - b).map((h) => h + 1);
   const list = which.length === 1 ? `hold ${which[0]}` : `holds ${which.slice(0, -1).join(', ')} and ${which.at(-1)}`;

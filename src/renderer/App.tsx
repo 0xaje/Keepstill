@@ -35,7 +35,7 @@ export function App() {
     case 'test':
       return <TestPage onBack={() => setScreen('home')} />;
     case 'home':
-      return <Home pictures={pictures} onStart={() => setScreen('choose')} onTest={() => { setTesting(true); setScreen('safety'); }} onSettings={() => setScreen('settings')} onDemo={startDemo}
+      return <Home limitNote={state.limitNote} pictures={pictures} onStart={() => setScreen('choose')} onTest={() => { setTesting(true); setScreen('safety'); }} onSettings={() => setScreen('settings')} onDemo={startDemo}
         onLearn={() => setScreen('learn')} onSheet={() => setScreen('sheet')} />;
     case 'learn':
       return <Learn onDone={() => setScreen('home')} />;

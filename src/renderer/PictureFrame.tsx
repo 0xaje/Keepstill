@@ -29,12 +29,12 @@ export function PictureFrame({ data, scale, label, size = 'large' }: { data: Flo
   );
 }
 
-export function PartPicker({ count, value, onChange }: { count: number; value: number; onChange: (i: number) => void }) {
+export function PartPicker({ count, value, onChange, disabled }: { disabled?: boolean; count: number; value: number; onChange: (i: number) => void }) {
   if (count < 2) return null;
   return (
     <div className="parts" role="group" aria-label="Choose a part">
       {Array.from({ length: count }, (_, i) => (
-        <button key={i} type="button" className="chip" aria-pressed={value === i} onClick={() => onChange(i)}>Part {i + 1}</button>
+        <button key={i} disabled={disabled} type="button" className="chip" aria-pressed={value === i} onClick={() => onChange(i)}>Part {i + 1}</button>
       ))}
     </div>
   );
@@ -51,15 +51,23 @@ export function pictureLabel(attempt: Attempt, p: PartView): string[] {
   ];
 }
 
-export function SavePicture({ attempt, p }: { attempt: Attempt; p: PartView }) {
+export function SavePicture({ attempt, p, shown, removed, busy }: {
+  attempt: Attempt; p: PartView; shown: Float32Array; removed: number; busy: boolean;
+}) {
   const [msg, setMsg] = useState('');
   const save = async () => {
-    const png = await picturePng(p.picture, attempt.scale, pictureLabel(attempt, p));
-    setMsg((await window.keepstill.savePictureAs(png)) ? 'Picture saved.' : '');
+    try {
+      const labels = pictureLabel(attempt, p);
+      if (removed) labels.push('Rebuilt with ' + removed + (removed === 1 ? ' movement removed.' : ' movements removed.'));
+      const png = await picturePng(shown, attempt.scale, labels);
+      setMsg((await window.keepstill.savePictureAs(png)) ? 'Picture saved.' : '');
+    } catch {
+      setMsg('Could not save the picture. Try another folder.');
+    }
   };
   return (
     <>
-      <button type="button" onClick={() => void save()}>Save picture</button>
+      <button type="button" disabled={busy} onClick={() => void save()}>Save picture</button>
       <span role="status" className="quiet small">{msg}</span>
     </>
   );

@@ -1,5 +1,5 @@
-import { holdCommands } from '../core/session/body.ts';
-import { run, halt } from './bodyClock.ts';
+import { holdCommands, MAX_HOLDS } from '../core/session/body.ts';
+import { run, halt, finish } from './bodyClock.ts';
 import { BodyState } from './BodyState.ts';
 
 // ---------- steps ---------------------------------------------------------------------
@@ -8,6 +8,10 @@ export function position(state: BodyState): void {
   halt(state);
   state.stage = 'position';
   state.face.reset();
+  state.chestStatus.reset();
+  state.lastChestAt = -Infinity;
+  state.chest.length = state.buffer.length = 0;
+  state.waitingNow = false;
   state.steadyMs = 0;
   state.positionStart = performance.now();
   state.io.voice.say('Sit back, with your head supported if you can. You can stop at any time with the space bar.');
@@ -29,6 +33,7 @@ function settle(state: BodyState): void {
 }
 
 export function startPart(state: BodyState, i: number): void {
+  if (state.holdsUsed >= MAX_HOLDS) { finish(state); return; }
   state.partIndex = i;
   state.stage = 'scanning';
   state.holdIndex = 0;

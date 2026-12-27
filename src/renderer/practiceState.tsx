@@ -26,6 +26,7 @@ export function usePracticeState() {
   const [holdSeconds, setHoldSeconds] = useState<HoldSeconds>(BODY_PLANS.short.holdSeconds);
   const [pattern, setPattern] = useState<HoldPattern>('out');
   const [watch, setWatch] = useState(false);
+  const [limitNote, setLimitNote] = useState(false);
   const [testing, setTesting] = useState(false);
   const consent = useRef(false);
   const [keyProblem, setKeyProblem] = useState(false);
@@ -72,7 +73,7 @@ export function usePracticeState() {
     applySettings(await window.keepstill.setSettings(s));
   }, [applySettings]);
   useEffect(() => {
-    if (screen !== 'home') return;
+    if (screen !== 'home') { setLimitNote(false); return; }
     consent.current = false;
     rehearsal.current = null;
     setTesting(false);
@@ -85,7 +86,7 @@ export function usePracticeState() {
     pictures.onLive = null;
   }, [screen, pictures]);
   return {
-    screen, setScreen, kind, setKind, length, setLength, bodyLength, setBodyLength,
+    limitNote, setLimitNote, screen, setScreen, kind, setKind, length, setLength, bodyLength, setBodyLength,
     holdSeconds, setHoldSeconds, pattern, setPattern, watch, setWatch, testing, setTesting,
     consent, keyProblem, setKeyProblem, creditsOut, setCreditsOut, soundSet, setSoundSet, sensing,
     setSensing, problem, setProblem, caption, setCaption, snap, setSnap, attempts,

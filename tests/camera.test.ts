@@ -77,3 +77,13 @@ it('reports a failed launch and allows retry', async () => {
   stopSensing();
   second.emit('exit', 0);
 });
+
+it('shuts down the camera on an SDK error even without a renderer response', async () => {
+  const sdk = child();
+  mocks.fork.mockReturnValue(sdk);
+  await startSensing();
+  sdk.emit('message', { k: 'error', code: 4, message: '', retryable: false });
+  expect(sdk.kill).toHaveBeenCalledTimes(1);
+  sdk.emit('exit', 0);
+  expect(mocks.send).toHaveBeenLastCalledWith('ks:state', expect.objectContaining({ reason: 'stop' }));
+});

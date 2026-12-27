@@ -37,12 +37,17 @@ export function useTestSession() {
     sessionRef.current = session;
     const offEvent = window.keepstill.onEvent((e) => {
       session.event(e);
-      if (e.k === 'error') setError(errorWords(e.code));
+      if (e.k === 'error') {
+        session.stop();
+        setError(errorWords(e.code));
+      }
     });
     const offState = window.keepstill.onState((s) => {
       setSensing(s);
+      if (s.state === 'starting') session.reset();
       if (s.state === 'stopped') {
         session.stop();
+        if (s.reason === 'sleep') setError('Camera stopped when the computer was locked or went to sleep.');
         if (s.reason === 'no_key') setError('No Presage key found. Go back, open Settings to add one, then try again.');
         if (s.reason === 'crash') setError('The camera reading stopped unexpectedly. The picture so far is kept. Start again when ready.');
         if (s.reason === 'stop' && stopClickedAt.current !== null) {
@@ -73,6 +78,7 @@ export function useTestSession() {
   const scanning = view?.phase === 'scanning' || view?.phase === 'referencing' || view?.phase === 'learning';
 
   const startCamera = () => {
+    stopClickedAt.current = null;
     setError(null);
     setStopNote(null);
     void window.keepstill.start();

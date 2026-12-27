@@ -57,3 +57,13 @@ The user was silent through a taster head scan, and the saved record shows Presa
 through most of it, in unbroken runs up to 8 s. No threshold makes that honest, and talking never changed the
 picture. So the results no longer show talking (one switch, `SHOW_TALKING` in results.tsx). TALKING is still
 requested and saved by the test switch, so it can be studied. Spec section 9 updated.
+
+### 27 December 2026 · Submission review
+
+- Count hold prompts when they start. Stop or a missed reading must not allow a ninth prompt.
+  If the signal is lost on the last hold, keep only complete pictures. Do not infer stillness from a missing trace.
+- Stop the sensing process in Electron on SDK errors or a lost interface. The live test discards old
+  breath calibration on Stop and ignores late readings until the next start.
+- Manual PNG exports follow the current Undo view. Automatic saving keeps the original picture.
+  The PNG identifies simulated data and the number of removed movements.
+- Include renderer dependency notices in the Windows archive, alongside the existing SDK notices.

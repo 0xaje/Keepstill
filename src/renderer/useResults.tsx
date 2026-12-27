@@ -11,11 +11,12 @@ import { DemoRun } from './demoRun.ts';
 import { type PracticeState } from './practiceState.tsx';
 
 export function useResults(state: PracticeState) {
-  const { setScreen, setAttempts, pictures, voice, rehearsal, settings } = state;
+  const { setLimitNote, setScreen, setAttempts, pictures, voice, rehearsal, settings } = state;
 
   const finished = useCallback(async () => {
     const r = rehearsal.current;
     void window.keepstill.stop();
+    setLimitNote(r instanceof BodyRehearsal && r.limitReached);
     if (!r || r.results.length === 0) { setScreen('home'); return; }
     setScreen('working');
     const scale = await pictures.scale(r.object);
@@ -38,7 +39,7 @@ export function useResults(state: PracticeState) {
     setAttempts((prev) => appendAttempt(prev, {
       number: 1, object: r.object, kind: r.kind, scale, parts,
       partSeconds: head?.plan.partSeconds ?? demo?.partSeconds ?? 0,
-      demo: !!demo,
+      demo: !!demo, limitReached: body?.limitReached,
       pattern: body?.pattern,
       perHold: body ? linesPerHold(body.plan) : GRID,
       holdSeconds: body?.holdSeconds ?? 0,

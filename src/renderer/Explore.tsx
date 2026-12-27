@@ -1,5 +1,5 @@
 import { MovementHelp } from './MovementHelp.tsx';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { type Pose } from '../core/picture/engine.ts';
 import { undoMoments } from '../core/picture/undo.ts';
 import { clockTime, tooMuchWaiting, waitingWords } from '../core/session/rehearsal.ts';
@@ -20,13 +20,13 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
 }) {
   const [part, setPart] = useState(0);
   const [undone, setUndone] = useState<Set<number>>(new Set());
-  const [shown, setShown] = useState<Float32Array | null>(attempt.parts[0]!.picture);
+  const [shown, setShown] = useState<Float32Array>(attempt.parts[0]!.picture);
   const [busy, setBusy] = useState(false);
   const [table, setTable] = useState(false);
   const p = attempt.parts[part]!;
   const most = useMemo(() => new Map((p.moments.length > 3 ? p.order.slice(0, 3) : []).map((m, rank) => [m, rank])), [p]);
 
-  useEffect(() => { setUndone(new Set()); setShown(p.picture); }, [p]);
+  const pickPart = (i: number) => { if (i !== part) { setPart(i); setUndone(new Set()); setShown(attempt.parts[i]!.picture); } };
 
   const toggle = async (i: number) => {
     const next = new Set(undone);
@@ -47,7 +47,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
     <main className="screen results explore">
       <div className="explore-picture">
         {attempt.demo && <DemoNote />}
-        <PartPicker count={attempt.parts.length} value={part} onChange={setPart} />
+        <PartPicker count={attempt.parts.length} value={part} disabled={busy} onChange={pickPart} />
         <PictureFrame data={shown} scale={attempt.scale} label={`${describe(attempt, p)}${undoneWords}`} />
         <p className="sentence" aria-live="polite">{sentenceFor(p, attempt)}{undoneWords}</p>
         {busy && <p className="quiet small" role="status">Rebuilding the picture.</p>}
@@ -60,7 +60,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
         <button type="button" className="link" aria-expanded={table} onClick={() => setTable(!table)}>{table ? 'Hide the table' : 'Show as a table'}</button>
         {table && <TimelineTable view={p} attempt={attempt} undone={undone} />}
         {p.moments.length === 0 ? (
-          <p>{attempt.kind === 'body' ? 'Your chest stayed still during every hold.' : 'No movements found in this part.'}</p>
+          <p>{attempt.kind === 'body' ? 'No chest movement reached the marking threshold.' : 'No movements found in this part.'}</p>
         ) : (
           <ol className="moments">
             {p.moments.map((m, i) => (
@@ -69,7 +69,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
                 <span className="what">
                   {attempt.kind === 'body'
                     ? <><span aria-hidden="true" className="tri">∿</span> {bodyMomentWords(m.startLine, attempt.perHold, attempt.holdSeconds)}</>
-                    : <><span aria-hidden="true" className="tri">▲</span> {movementWords(m)}{m.lasting ? ', and you stayed there' : ''}</>}
+                    : <><span aria-hidden="true" className="tri">▲</span> {movementWords(m)}{m.lasting ? ', with a lasting shift' : ''}</>}
                   {most.has(i) && <span className="most"> · {most.get(i) === 0 ? 'changed the picture most' : 'one of the bigger changes'}</span>}
                 </span>
                 <button type="button" onClick={() => void toggle(i)} disabled={busy}>
@@ -90,7 +90,7 @@ export function Explore({ attempt, pictures, canCompare, onTryAgain, onCompare, 
         <div className="actions">
           <button type="button" className="primary" onClick={onTryAgain}>Try again</button>
           {canCompare && <button type="button" onClick={onCompare}>Compare</button>}
-          <SavePicture attempt={attempt} p={p} />
+          <SavePicture key={part + '-' + [...undone].join()} attempt={attempt} p={p} shown={shown} removed={undone.size} busy={busy} />
           <button type="button" onClick={onLeave}>Leave</button>
         </div>
         <DeleteResults onDeleteAll={onDeleteAll} />

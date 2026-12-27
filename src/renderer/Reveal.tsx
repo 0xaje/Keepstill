@@ -13,6 +13,7 @@ export function Reveal({ attempt, onExplore, onTryAgain, onLeave }: {
   return (
     <main className="screen results">
       <h1 className="title">{attempt.demo ? 'Here is the demo picture.' : 'Here is your picture.'}</h1>
+      {attempt.limitReached && <p role="status">Eight holds reached. Only completed pictures are shown.</p>}
       {attempt.demo && <DemoNote />}
       <PartPicker count={attempt.parts.length} value={part} onChange={setPart} />
       <PictureFrame data={p.picture} scale={attempt.scale} label={describe(attempt, p)} />

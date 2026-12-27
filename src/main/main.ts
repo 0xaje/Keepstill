@@ -31,6 +31,9 @@ function createWindow(): void {
   // No navigation away from our page, and no new windows.
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Stop even if a crashed or reloaded interface cannot send its own Stop request.
+  win.webContents.on('render-process-gone', () => stopSensing());
+  win.webContents.on('did-start-loading', () => stopSensing());
   win.on('closed', () => { win = null; stopSensing(); });
   void win.loadFile(join(__dirname, '..', 'renderer', 'index.html'), process.env.KEEPSTILL_SMOKE === 'sound' ? { hash: 'check-sound' } : {});
   if (process.env.KEEPSTILL_SMOKE) smokeCheck(win);

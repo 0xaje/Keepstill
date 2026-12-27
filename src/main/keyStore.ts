@@ -29,7 +29,8 @@ function envKey(): string {
 async function savedKey(): Promise<string> {
   const path = storePath();
   if (!existsSync(path) || !(await safeStorage.isAsyncEncryptionAvailable())) return '';
-  const bytes = readFileSync(path);
+  let bytes: Buffer;
+  try { bytes = readFileSync(path); } catch { return ''; }
   try {
     const r = await safeStorage.decryptStringAsync(bytes);
     if (r.shouldReEncrypt) writeFileSync(path, await safeStorage.encryptStringAsync(r.result));

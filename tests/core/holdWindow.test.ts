@@ -37,7 +37,7 @@ describe('hold window (live run, 22 Dec)', () => {
 describe('body words', () => {
   it('describes, never judges', () => {
     expect(bodyMomentWords(64 + 32, 64, 8)).toBe('Chest moved in hold 2, about 5 seconds in');
-    expect(bodySentence([], 64, 8, 0)).toBe('Your chest stayed still during every hold in this picture.');
+    expect(bodySentence([], 64, 8, 0)).toBe('No chest movement reached the marking threshold during these holds.');
     expect(bodySentence([70, 200], 64, 8, 0)).toBe('Your chest moved during holds 2 and 4, and that changed this picture.');
     expect(bodySentence([], 64, 8, 1)).toMatch(/couldn't follow your chest for one hold/);
     const all = [bodySentence([1], 64, 8, 0), bodyMomentWords(1, 64, 8)].join(' ');

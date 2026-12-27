@@ -1,3 +1,4 @@
+import { writeRendererNotices } from './renderer-notices.mjs';
 // Builds a Windows x64 download of Keepstill: dist/Keepstill-win32-x64.zip
 // No new tools: it copies the Electron runtime already in node_modules and puts the built app beside it.
 // Only what the app needs at run time goes in. Never .env, recordings, video clips, src or tests.
@@ -12,7 +13,7 @@ const outDir = join(dist, name);
 const appDir = join(outDir, 'resources', 'app');
 const zip = join(dist, `${name}.zip`);
 
-if (process.platform !== 'win32') throw new Error('Run this on Windows.');
+if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Use x64 Node.js on Windows.');
 
 console.log('1/5 Building the app');
 execSync('npm run build', { stdio: 'inherit' });
@@ -63,6 +64,7 @@ if (existsSync(koffiBuilds)) {
   for (const d of readdirSync(koffiBuilds)) if (d !== 'win32_x64') rmSync(join(koffiBuilds, d), { recursive: true, force: true });
 }
 
+writeRendererNotices(nm, outDir);
 // Notes and licences beside the program.
 copyFileSync(join(root, 'docs', 'TERMS.md'), join(outDir, 'TERMS.txt'));
 copyFileSync(join(root, 'docs', 'PRIVACY.md'), join(outDir, 'PRIVACY.txt'));
@@ -74,8 +76,7 @@ writeFileSync(join(outDir, 'README.txt'), [
   'Practise lying still for an MRI scan at home. For adults (18+). Practice only, not medical advice.',
   '',
   '1. Unzip this folder anywhere.',
-  '2. Double-click Keepstill.exe. Windows may warn that the app is from an unknown publisher,',
-  '   because it is not signed. Choose "More info", then "Run anyway".',
+  '2. This build is unsigned. Verify its source before opening Keepstill.exe.',
   '3. No camera or key? Press "Try without a camera" for a SIMULATED demo.',
   '4. For live practice you need your own Presage SmartSpectra API key:',
   '   https://physiology.presagetech.com/auth/register',

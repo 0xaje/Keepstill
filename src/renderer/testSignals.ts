@@ -5,6 +5,7 @@ const CHEST_POINTS = 300; // about 10 s at 30 samples a second
 
 /** Feed every event from the sensing process. */
 export function event(state: LiveState, e: SensingEvent): void {
+  if (state.phase === 'stopped') return;
   const now = performance.now();
   switch (e.k) {
     case 'quality':

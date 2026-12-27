@@ -24,7 +24,7 @@ export function Consent({ testing, onCamera, onDemo, onLeave }: { testing: boole
     <main className="screen narrow">
       <h1 className="title">Before the camera turns on</h1>
       <p>Keepstill uses your camera to follow points on your face and the movement of your chest. This happens on your computer. Video is never saved.</p>
-      <p>Presage software does the sensing. It contacts Presage to check your key and count usage. We turn its optional telemetry off.</p>
+      <p>Presage software does the sensing. The SDK checks your key and counts usage. Presage may receive measurements under its terms. Optional telemetry is off.</p>
       <p>You can stop at any time. You can also try a demo with no camera.</p>
       <p><strong>You must be 18 or older.</strong></p>
       <div className="actions">

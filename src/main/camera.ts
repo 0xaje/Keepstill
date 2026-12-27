@@ -58,6 +58,7 @@ export async function startSensing(): Promise<void> {
     // Error code only: the SDK's message text is never saved.
     if (record && e.k === 'error') recordLine({ k: 'error', code: e.code, retryable: e.retryable });
     win?.webContents.send('ks:event', e);
+    if (e.k === 'error') stopSensing();
   });
   child.on('exit', (code) => {
     if (sensing === child) sensing = null;

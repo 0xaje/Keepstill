@@ -28,6 +28,10 @@ export class LiveSession {
   constructor(onPicture: (data: Float32Array, scale: number, lines: number) => void, onRebase: () => void) {
     this.state = new LiveState(onPicture, onRebase);
   }
+  reset(): void {
+    this.state.status.reset();
+    this.state.phase = 'idle';
+  }
   event(e: SensingEvent): void { return event(this.state, e); }
   begin(kind: ScanKind, object: ObjectName, scanSeconds: number): void { return begin(this.state, kind, object, scanSeconds); }
   stop(): void { return stop(this.state); }

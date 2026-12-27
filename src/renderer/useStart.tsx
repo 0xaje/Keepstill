@@ -52,12 +52,14 @@ export function useStart(state: PracticeState, { stopAll, finished }: { stopAll:
   const resume = useCallback(() => {
     const r = rehearsal.current;
     if (r instanceof DemoRun) { startDemo(); return; }
+    if (r instanceof BodyRehearsal && r.limitReached) { finished(); return; }
     if (!r || !consent.current) { beginSession(); return; }
     setProblem(null);
     void window.keepstill.start();
     r.position();
+    setSnap(r.snapshot());
     setScreen('session');
-  }, [beginSession, startDemo]);
+  }, [beginSession, startDemo, finished]);
 
   return { beginSession, startDemo, resume };
 }

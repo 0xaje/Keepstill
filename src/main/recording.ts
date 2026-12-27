@@ -3,7 +3,7 @@ import { createWriteStream, mkdirSync, type WriteStream } from 'node:fs';
 import { join } from 'node:path';
 
 // ---------- test switch: numbers-only body record (KEEPSTILL_RECORD=1) ----------------------
-// Saves only chest values, quality codes and hold times to recordings/ (git-ignored). No video, no
+// Saves numeric sensor events, timings and results to recordings/ (git-ignored). No video, no
 // face points, no key. Off unless the switch is set.
 const RECORD = process.env.KEEPSTILL_RECORD === '1';
 export let record: WriteStream | null = null;

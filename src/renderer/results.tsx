@@ -39,6 +39,7 @@ export interface Attempt {
   parts: PartView[];
   /** The no-camera demo: SIMULATED movement, not the person's. */
   demo?: boolean;
+  limitReached?: boolean;
   pattern?: 'in' | 'out';
 }
 

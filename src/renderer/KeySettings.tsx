@@ -8,6 +8,7 @@ const SAVE_PROBLEM: Record<Exclude<KeySaveResult, { ok: true }>['problem'], stri
 };
 
 function statusWords(s: KeyStatus): string {
+  if (s.unreadable && s.source === 'env') return "Windows can't open the saved key. The developer .env key is in use.";
   if (s.unreadable) return "A key was saved before, but Windows can't open it any more. Please save your key again.";
   if (s.source === 'saved') return "A Presage key is saved in this computer's secure storage.";
   if (s.source === 'env') return 'Keepstill is using a key from the .env file in its folder. You can save one here instead.';
@@ -21,25 +22,30 @@ export function KeySettings() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
 
-    void window.keepstill.keyStatus().then(setStatus);
+    void window.keepstill.keyStatus().then(setStatus).catch(() => setMessage('Could not check secure storage.'));
   }, []);
 
   const save = async () => {
     setBusy(true);
-    const r = await window.keepstill.saveKeyFromClipboard();
-    setBusy(false);
-    if (r.ok) {
-      setMessage('Key saved. The clipboard has been cleared.');
+    setConfirmRemove(false);
+    try {
+      const r = await window.keepstill.saveKeyFromClipboard();
+      if (!r.ok) { setMessage(SAVE_PROBLEM[r.problem]); return; }
       setStatus(await window.keepstill.keyStatus());
-    } else {
-      setMessage(SAVE_PROBLEM[r.problem]);
-    }
+      setMessage('Key saved. The clipboard has been cleared.');
+    } catch {
+      setMessage('Could not confirm the save. Check secure storage and clear your clipboard.');
+    } finally { setBusy(false); }
   };
 
   const remove = async () => {
     setConfirmRemove(false);
-    setStatus(await window.keepstill.removeKey());
-    setMessage('The saved key was removed.');
+    setBusy(true);
+    try {
+      setStatus(await window.keepstill.removeKey());
+      setMessage('The saved key was removed.');
+    } catch { setMessage('Could not confirm removal. Check secure storage.'); }
+    finally { setBusy(false); }
   };
   return (
       <section aria-labelledby="key-h">
@@ -57,7 +63,7 @@ export function KeySettings() {
           <button type="button" className="primary" disabled={busy || status?.canSave === false} onClick={() => void save()}>
             Save key from clipboard
           </button>
-          {status?.source === 'saved' && !confirmRemove && (
+          {(status?.source === 'saved' || status?.unreadable) && !busy && !confirmRemove && (
             <button type="button" onClick={() => setConfirmRemove(true)}>Remove saved key</button>
           )}
         </div>

@@ -1,5 +1,5 @@
 import { type ObjectName } from '../core/picture/objects.ts';
-import { type BodyPlan, type HoldPattern, type HoldSeconds } from '../core/session/body.ts';
+import { MAX_HOLDS, type BodyPlan, type HoldPattern, type HoldSeconds } from '../core/session/body.ts';
 import { type SensingEvent } from '../shared/messages.ts';
 import { type Pictures } from './pictures.ts';
 import { type SessionRun, type Snapshot } from './rehearsal.ts';
@@ -28,6 +28,7 @@ export class BodyRehearsal implements SessionRun {
   finish(): void { return finish(this.state); }
   stop(): void { return stop(this.state); }
   snapshot(): Snapshot { return snapshot(this.state); }
+  get limitReached() { return this.state.holdsUsed >= MAX_HOLDS && this.results.length < this.plan.parts; }
   get kind() { return this.state.kind; }
   get results() { return this.state.results; }
   get plan() { return this.state.plan; }

@@ -45,6 +45,7 @@ export function holdTick(state: BodyState, now: number, dt: number): void {
       if (state.commandStep === commands.length - 1) {
         // "Now hold."
         state.phase = 'hold';
+        state.holdsUsed++; // Count the prompt even if Stop interrupts collection.
         state.holdStartWall = Date.now();
         state.awayInHold = false;
         window.keepstill.note({ k: 'now_hold', part: state.partIndex, hold: state.holdIndex, wall: state.holdStartWall });

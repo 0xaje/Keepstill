@@ -5,13 +5,19 @@ Deadline: **28 December 2026, 08:59 Lagos time.** Times below are Lagos dates.
 Rule for this file: only results that were actually run go here, with the numbers. Anything not yet proven says
 **Not proven yet**. SIMULATED results are labelled SIMULATED.
 
-## Local release review
+## Submission and current checks
+
+[Published entry](https://dev.to/0xaje/keepstill-lets-you-practise-an-mri-scan-at-home-and-undo-a-head-turn-4okf) · [Video](https://youtu.be/fsFH2bv4f2M)
+
+The submission went live on 27 December 2026. The recording shows the earlier live build.
+The follow-up review covered camera shutdown, the eight-hold limit, missed readings and exporting after Undo.
+Type checking passed and 167 tests passed across 28 files. The desktop keyboard check passed all 42 steps.
+The automated checks use simulated inputs. See [development checks](DEVELOPMENT.md) for commands.
 
 The dated stage rows below are historical. See [earlier measurements](MEASUREMENTS.md) for the live runs.
 The new build still needs a live retest of startup, Stop, lock and resume. The original 67, 83 and 92 ms
 measurements cover process exit after Stop reached main on one machine. They do not measure all audio or camera hardware.
-Before publishing, check the packaged app on another machine and record the approved live demo.
-Keep the early-breath example out of the video unless verified.
+Testing on another machine and with more people is still outstanding.
 
 Checked 25 Dec, no camera used: type check and 162 of 162 tests pass. The movement list on the results screen no longer
 squeezes its words (looked at from 720 to 1900 pixels wide, and with larger text). The test page now points to Settings when

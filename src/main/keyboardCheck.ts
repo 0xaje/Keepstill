@@ -64,12 +64,12 @@ export async function keyboardCheck(w: BrowserWindow) {
   check('saved picture -> back', await go('Back to saved pictures'));
   await wait(300);
   check('saved pictures -> Back', await go('Back'));
-  // Stop by keyboard: start the demo, then Space stops everything.
+  // Space stops the second demo. Escape was tested on retry.
   await wait(500);
   check('home -> Try without a camera again', await go('Try without a camera'));
   await wait(5000);
-  await key('Escape'); await wait(800);
-  check('Esc stops the scan', (await text()).includes('Stopped'));
+  await key('Space'); await wait(800);
+  check('Space stops the scan', (await text()).includes('Stopped'));
   await shot('stopped');
   // Delete everything from Settings.
   check('stopped -> Leave', await go('Leave'));
@@ -85,6 +85,6 @@ export async function keyboardCheck(w: BrowserWindow) {
   for (const r of results) console.log(`smoke: ${r}`);
   console.log(`smoke: errors ${await js('JSON.stringify(window.__errs)')}`);
   console.log(`smoke: ${results.filter((r) => r.startsWith('FAIL')).length} failed of ${results.length}`);
-  app.quit();
+  app.exit(results.some(r => r.startsWith('FAIL')) || await js('window.__errs.length') ? 1 : 0);
   return;
 }
